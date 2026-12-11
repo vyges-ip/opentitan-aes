@@ -14,7 +14,7 @@
     "digital"
   ],
   "created": "2026-04-19T06:12:02Z",
-  "updated": "2026-04-19T06:12:02Z",
+  "updated": "2026-12-06T22:09:23Z",
   "source": {
     "type": "git",
     "url": "https://github.com/lowRISC/opentitan",
@@ -62,7 +62,7 @@
       "direction": "slave",
       "protocol": "TL-UL",
       "port": "tl_i",
-      "width": 32,
+      "width": 109,
       "description": "TileLink host-to-device interface"
     },
     {
@@ -70,48 +70,135 @@
       "direction": "master",
       "protocol": "TL-UL",
       "port": "tl_o",
-      "width": 32,
+      "width": 66,
       "description": "TileLink device-to-host interface"
     },
     {
-      "type": "output",
-      "direction": "output",
-      "protocol": "custom",
-      "port": "reg2hw",
-      "width": 35,
-      "description": "Register-to-hardware interface for write operations"
-    },
-    {
-      "type": "input",
+      "name": "clk_edn_i",
+      "type": "clock",
       "direction": "input",
-      "protocol": "custom",
-      "port": "hw2reg",
-      "width": 35,
-      "description": "Hardware-to-register interface for read operations"
+      "description": "Clock",
+      "signals": [
+        {
+          "name": "clk_edn_i",
+          "direction": "input",
+          "width": 1
+        }
+      ]
     },
     {
-      "type": "output",
-      "direction": "output",
-      "protocol": "generic",
-      "port": "shadowed_storage_err_o",
-      "width": 1,
-      "description": "Shadowed storage error signal"
+      "name": "rst_edn_ni",
+      "type": "reset",
+      "direction": "input",
+      "description": "Active-low reset",
+      "signals": [
+        {
+          "name": "rst_edn_ni",
+          "direction": "input",
+          "width": 1
+        }
+      ]
     },
     {
-      "type": "output",
-      "direction": "output",
-      "protocol": "generic",
-      "port": "shadowed_update_err_o",
-      "width": 1,
-      "description": "Shadowed update error signal"
+      "name": "alerts",
+      "type": "alert",
+      "protocol": "prim_alert",
+      "description": "Alert senders: recov_ctrl_update_err, fatal_fault",
+      "signals": [
+        {
+          "name": "alert_rx_i",
+          "direction": "input",
+          "width": 8
+        },
+        {
+          "name": "alert_tx_o",
+          "direction": "output",
+          "width": 4
+        }
+      ]
     },
     {
-      "type": "output",
-      "direction": "output",
-      "protocol": "generic",
-      "port": "intg_err_o",
-      "width": 1,
-      "description": "Integrity check error signal"
+      "name": "idle",
+      "type": "signal",
+      "protocol": "prim_mubi_pkg::mubi4",
+      "description": "uni req",
+      "signals": [
+        {
+          "name": "idle_o",
+          "direction": "output",
+          "width": 4
+        }
+      ]
+    },
+    {
+      "name": "output_valid",
+      "type": "signal",
+      "protocol": "logic",
+      "description": "uni req",
+      "signals": [
+        {
+          "name": "output_valid_o",
+          "direction": "output",
+          "width": 1
+        }
+      ]
+    },
+    {
+      "name": "input_ready",
+      "type": "signal",
+      "protocol": "logic",
+      "description": "uni req",
+      "signals": [
+        {
+          "name": "input_ready_o",
+          "direction": "output",
+          "width": 1
+        }
+      ]
+    },
+    {
+      "name": "lc_escalate_en",
+      "type": "signal",
+      "protocol": "lc_ctrl_pkg::lc_tx",
+      "description": "uni rcv",
+      "signals": [
+        {
+          "name": "lc_escalate_en_i",
+          "direction": "input",
+          "width": 4
+        }
+      ]
+    },
+    {
+      "name": "edn",
+      "type": "signal",
+      "protocol": "edn_pkg::edn",
+      "description": "req_rsp req",
+      "signals": [
+        {
+          "name": "edn_i",
+          "direction": "input",
+          "width": 34
+        },
+        {
+          "name": "edn_o",
+          "direction": "output",
+          "width": 1
+        }
+      ]
+    },
+    {
+      "name": "keymgr_key",
+      "type": "signal",
+      "protocol": "keymgr_dpe_pkg::hw_key_req",
+      "description": "uni rcv",
+      "signals": [
+        {
+          "name": "keymgr_key_i",
+          "direction": "input",
+          "width": 513
+        }
+      ]
     }
   ],
   "parameters": [
@@ -269,34 +356,64 @@
   },
   "dependencies": [
     {
-      "name": "tlul_pkg",
-      "type": "library",
-      "description": "TileLink Uncached Lightweight (TL-UL) protocol package"
+      "name": "opentitan-edn",
+      "type": "ip",
+      "fileset": "lowrisc:ip:edn_pkg"
     },
     {
-      "name": "aes_reg_pkg",
-      "type": "library",
-      "description": "AES register package for data structures and parameters"
+      "name": "opentitan-keymgr-dpe",
+      "type": "ip",
+      "fileset": "lowrisc:ip:keymgr_dpe_pkg"
     },
     {
-      "name": "prim_assert",
-      "type": "library",
-      "description": "Primitive assertions for design verification"
+      "name": "opentitan-lc-ctrl",
+      "type": "ip",
+      "fileset": "lowrisc:ip:lc_ctrl_pkg"
     },
     {
-      "name": "prim_reg_we_check",
-      "type": "library",
-      "description": "Primitive for write enable checking"
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "lowrisc:prim:gf_mult"
     },
     {
-      "name": "tlul_adapter_reg",
-      "type": "library",
-      "description": "TileLink adapter for register interface"
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "lowrisc:prim:lc_sync"
     },
     {
-      "name": "tlul_rsp_intg_gen",
-      "type": "library",
-      "description": "TileLink response integrity generation"
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "lowrisc:prim:lfsr"
+    },
+    {
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "lowrisc:prim:onehot"
+    },
+    {
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "lowrisc:prim:sparse_fsm"
+    },
+    {
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "lowrisc:prim:trivium"
+    },
+    {
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "lowrisc:prim:util"
+    },
+    {
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "rtl"
+    },
+    {
+      "name": "opentitan-tlul",
+      "type": "ip",
+      "fileset": "rtl"
     }
   ],
   "test": {
@@ -1270,6 +1387,99 @@
           "description": "Number of valid bytes of the current input block. Only the last block in the GCM_AAD and GCM_TEXT phases are expected to have not all bytes marked as valid. For all other blocks, the number of valid bytes should be set to 16. Invalid input values, i.e., the value 5'b0_0000, and all other values different from 5'b1_0000 in case GCM is not supported (because disabled at compile time) are mapped to 5'b1_0000."
         }
       ]
+    }
+  ],
+  "filesets": {
+    "rtl": {
+      "type": "rtl",
+      "files": [
+        "rtl/aes_reg_pkg.sv",
+        "rtl/aes_pkg.sv",
+        "rtl/aes_reg_top.sv",
+        "rtl/aes_ctrl_reg_shadowed.sv",
+        "rtl/aes_ctrl_gcm_reg_shadowed.sv",
+        "rtl/aes_core.sv",
+        "rtl/aes_ctr.sv",
+        "rtl/aes_ctr_fsm.sv",
+        "rtl/aes_ctr_fsm_p.sv",
+        "rtl/aes_ctr_fsm_n.sv",
+        "rtl/aes_control.sv",
+        "rtl/aes_control_fsm.sv",
+        "rtl/aes_control_fsm_p.sv",
+        "rtl/aes_control_fsm_n.sv",
+        "rtl/aes_reg_status.sv",
+        "rtl/aes_sel_buf_chk.sv",
+        "rtl/aes_cipher_core.sv",
+        "rtl/aes_cipher_control.sv",
+        "rtl/aes_cipher_control_fsm.sv",
+        "rtl/aes_cipher_control_fsm_p.sv",
+        "rtl/aes_cipher_control_fsm_n.sv",
+        "rtl/aes_sub_bytes.sv",
+        "rtl/aes_sbox.sv",
+        "rtl/aes_sbox_lut.sv",
+        "rtl/aes_sbox_canright_pkg.sv",
+        "rtl/aes_sbox_canright.sv",
+        "rtl/aes_sbox_canright_masked_noreuse.sv",
+        "rtl/aes_sbox_canright_masked.sv",
+        "rtl/aes_sbox_dom.sv",
+        "rtl/aes_shift_rows.sv",
+        "rtl/aes_mix_columns.sv",
+        "rtl/aes_mix_single_column.sv",
+        "rtl/aes_key_expand.sv",
+        "rtl/aes_prng_clearing.sv",
+        "rtl/aes_prng_masking.sv",
+        "rtl/aes_ghash.sv",
+        "rtl/aes.sv"
+      ],
+      "depends": [
+        "opentitan-prim",
+        "lowrisc:prim:gf_mult",
+        "lowrisc:prim:lc_sync",
+        "lowrisc:prim:lfsr",
+        "lowrisc:prim:onehot",
+        "lowrisc:prim:sparse_fsm",
+        "lowrisc:prim:trivium",
+        "lowrisc:prim:util",
+        "opentitan-tlul",
+        "lowrisc:ip:lc_ctrl_pkg",
+        "lowrisc:ip:edn_pkg",
+        "lowrisc:ip:keymgr_dpe_pkg"
+      ]
+    },
+    "lowrisc:ip:aes_wrap": {
+      "type": "rtl",
+      "files": [
+        "rtl/aes_wrap.sv"
+      ],
+      "depends": [
+        "rtl"
+      ]
+    },
+    "lowrisc:model:aes": {
+      "type": "rtl",
+      "files": []
+    },
+    "lowrisc:model:aes_modes": {
+      "type": "rtl",
+      "files": []
+    }
+  },
+  "top_module": "aes",
+  "clock_domains": [
+    {
+      "name": "clk_i",
+      "clock": "clk_i",
+      "reset": "rst_ni",
+      "reset_polarity": "active_low",
+      "reset_style": "asynchronous",
+      "primary": true
+    },
+    {
+      "name": "clk_edn_i",
+      "clock": "clk_edn_i",
+      "reset": "rst_edn_ni",
+      "reset_polarity": "active_low",
+      "reset_style": "asynchronous"
     }
   ]
 }
